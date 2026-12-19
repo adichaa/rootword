@@ -117,7 +117,7 @@
   $('zoom').addEventListener('click', () => { fit = !fit; size(); });
   $('share').addEventListener('click', async () => {
     const n = N(pz()), sq = S.log.map(e => ({ x: '⬜', c: '⬜', p: '🟨', y: '🟩' })[e]).join('');
-    const txt = `Rootword ${dateOf(day)} ${S.won ? Math.min(S.level, n) : 'X'}/${n}\n${sq}\n${SITE}`;
+    const txt = ['Rootword', dateOf(day), (S.won ? Math.min(S.level, n) : 'X') + '/' + n, sq, SITE].join('\n');
     // The Clipboard API needs a secure page (https or localhost) and may be blocked in embedded views,
     // so fall back to the older copy command, then to showing the text to copy by hand.
     let ok = false;
