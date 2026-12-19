@@ -1,0 +1,12 @@
+# System / build
+.DS_Store
+node_modules/
+_site/
+
+# Kept local, not pushed: hint-construction advice, notes and working files.
+# (These stay on disk and the editor still uses them; they just don't go to GitHub.)
+CLAUDE.md
+CHANGES.md
+advice.js
+data/before4.js
+tools/

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rootword</title>
+<meta name="claude:search" content="Rootword is a daily word-guessing game played on an etymology tree. A hidden English word sits at the bottom of a family tree of ancestor words from Latin, Greek, Proto-Germanic, Sanskrit, Persian and more; each wrong guess or clue opens more of the tree. Plain black-and-white puzzle page, similar to Wordle, about word origins.">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Rootword</h1><div class="nav"><button id="prev" aria-label="Previous">‹</button><span id="pno"></span><button id="next" aria-label="Next">›</button></div></header>
+
+<main>
+  <div class="bar"><span id="pips" style="display:flex;gap:6px"></span><span id="stage"></span><button id="zoom"></button></div>
+  <div id="end"><p id="cheer"></p><span id="endw"></span><span id="ends"></span><button class="b" id="share" type="button">Copy</button><a id="wik" href="#">Wiktionary</a><p id="note"></p></div>
+  <form id="form" autocomplete="off">
+    <input id="guess" aria-label="Guess" autocapitalize="off" spellcheck="false">
+    <button class="b k" type="submit">Guess</button>
+    <button class="b" type="button" id="more">Clue</button>
+  </form>
+  <div id="tries"></div>
+  <div id="wrap"><div id="tree"></div></div>
+
+
+  <div class="src">Source: <a href="https://en.wiktionary.org">Wiktionary</a><button id="reset" type="button" style="display:none;margin-left:14px;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">Reset all</button><a id="editlink" href="editor.html" style="display:none;margin-left:14px;color:inherit">Level editor</a></div>
+  <div id="draft" style="display:none;margin-top:10px;font-size:13px;color:var(--mute)">Playing the level editor’s unsaved draft. <button id="dropdraft" type="button" style="background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">Use the saved puzzles instead</button></div>
+</main>
+
+
+<script src="data/puzzles.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
