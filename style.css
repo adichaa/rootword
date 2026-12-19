@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Nunito Variab
 button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{max-width:1240px;margin:auto;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--soft)}
-h1{font:700 22px/1.2 Baskerville,"Libre Baskerville","Baskerville Old Face",Georgia,serif;margin:0;letter-spacing:.01em}
+h1{font:400 22px/1.2 Baskerville,"Libre Baskerville","Baskerville Old Face",Georgia,serif;margin:0;letter-spacing:.12em;text-transform:uppercase}
 .nav{margin-left:auto;display:flex;align-items:center;gap:2px}
 .nav button{background:none;border:0;width:44px;height:44px;font-size:20px;cursor:pointer}
 .nav button:disabled{opacity:.25;cursor:default}
