@@ -58,7 +58,7 @@ main{max-width:1240px;margin:auto;padding:12px 16px 24px}
 .n.root .l{font-weight:700;color:var(--ink)}
 .n.root.h{border-style:solid;opacity:1}
 .n.root.h .w{letter-spacing:.2em;color:var(--ink);font-weight:800}
-.n.root.h .w:not(.cat){display:block;font-size:30px;line-height:1.1}
+.n.root.h .w:not(.cat){display:block;font-size:22px;line-height:1.15}
 .u{color:var(--mute);font-weight:400}
 .n.nw{box-shadow:0 0 0 3px light-dark(#ffd75e,#c9a227);opacity:1;animation:glow 1.2s ease-out}
 .n .g.nw,.n .nwt{background:light-dark(#fff1a8,#5a4a12);border-radius:4px;padding:0 3px}
