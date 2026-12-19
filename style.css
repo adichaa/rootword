@@ -84,7 +84,7 @@ form{display:flex;gap:6px;margin-top:8px}
 @keyframes fall{to{transform:translate(var(--dx,0),105vh) rotate(var(--r,540deg));opacity:.9}}
 /* dictionary entry: headword · part of speech · definition */
 #endw{flex-basis:100%;font:19px/1.4 Baskerville,"Libre Baskerville","Baskerville Old Face",Georgia,serif}
-#endw b{font-size:25px}
+#endw b{font-size:30px;font-weight:400}
 #endw i,#endw .dot{color:var(--mute)}
 #ends{font-variant-numeric:tabular-nums;font-weight:700}
 #end a{color:var(--ink)}
