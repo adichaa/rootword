@@ -17,6 +17,12 @@ h1{font:400 22px/1.2 Baskerville,"Libre Baskerville","Baskerville Old Face",Geor
 .nav{margin-left:auto;display:flex;align-items:center;gap:2px}
 .nav button{background:none;border:0;width:40px;height:40px;font-size:20px;cursor:pointer}
 .nav button:disabled{opacity:.25;cursor:default}
+#help{width:26px;height:26px;margin-left:8px;border:1.5px solid currentColor;border-radius:50%;font-size:14px;font-weight:800;line-height:1;padding:0}
+#howto{max-width:min(420px,90vw);padding:18px 22px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:inherit;line-height:1.45}
+#howto::backdrop{background:rgb(0 0 0/.45)}
+#howto h2{margin:0 0 8px;font-size:18px}
+#howto p{margin:0 0 8px}#howto ul{margin:0;padding-left:20px}#howto li{margin:4px 0}
+#howto .x{position:absolute;top:8px;right:10px;background:none;border:0;font-size:22px;cursor:pointer;line-height:1}
 #pno{font-variant-numeric:tabular-nums;min-width:3.5em;text-align:center}
 main{max-width:1240px;margin:auto;padding:8px 16px 20px}
 .bar{display:flex;align-items:center;gap:6px;height:28px}

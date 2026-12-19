@@ -112,6 +112,8 @@
     $('editlink').style.display = '';
   }
   if (usingDraft) { $('draft').style.display = ''; $('dropdraft').onclick = () => { localStorage.removeItem(DRAFT); location.reload(); }; }
+  $('help').addEventListener('click', () => $('howto').showModal());
+  $('howto').addEventListener('click', e => { if (e.target === $('howto')) $('howto').close(); });
   $('prev').addEventListener('click', () => { justFree = []; if (day > 0) { day--; load(); render(); } });
   $('next').addEventListener('click', () => { justFree = []; if (day < today) { day++; load(); render(); } });
   $('zoom').addEventListener('click', () => { fit = !fit; size(); });
