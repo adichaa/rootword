@@ -116,7 +116,7 @@
   $('next').addEventListener('click', () => { justFree = []; if (day < today) { day++; load(); render(); } });
   $('zoom').addEventListener('click', () => { fit = !fit; size(); });
   $('share').addEventListener('click', async () => {
-    const n = N(pz()), sq = S.log.map(e => ({ x: '⬛', c: '⬛', p: '🟢', y: '🟩' })[e]).join('');   // miss/clue, English part found, solved
+    const n = N(pz()), sq = S.log.map(e => ({ x: '⬛', c: '⬛', p: '⬛', y: '🟩' })[e]).join('');   // solved is green; everything else black
     const txt = ['Rootword', dateOf(day), (S.won ? Math.min(S.level, n) : 'X') + '/' + n, sq, SITE].join('\n');
     // The Clipboard API needs a secure page (https or localhost) and may be blocked in embedded views,
     // so fall back to the older copy command, then to showing the text to copy by hand.
