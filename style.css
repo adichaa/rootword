@@ -1,13 +1,19 @@
 @font-face{font-family:"Nunito Variable";font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Nunito Variable";font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141414);--ink:light-dark(#111,#eee);--mute:light-dark(#777,#999);--line:light-dark(#8c8c8c,#777);--hid:light-dark(#f1f1f1,#222);--soft:light-dark(#ddd,#444)}
+@font-face{font-family:"Libre Baskerville";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/libre-baskerville-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Libre Baskerville";font-style:italic;font-display:swap;font-weight:400;src:url(fonts/libre-baskerville-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Libre Baskerville";font-style:normal;font-display:swap;font-weight:700;src:url(fonts/libre-baskerville-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Libre Baskerville";font-style:normal;font-display:swap;font-weight:400;src:url(fonts/libre-baskerville-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Libre Baskerville";font-style:italic;font-display:swap;font-weight:400;src:url(fonts/libre-baskerville-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Libre Baskerville";font-style:normal;font-display:swap;font-weight:700;src:url(fonts/libre-baskerville-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#eee);--mute:light-dark(#777,#999);--line:light-dark(#8c8c8c,#777);--hid:light-dark(#f1f1f1,#222);--soft:light-dark(#ddd,#444)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Nunito Variable",Nunito,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{max-width:1240px;margin:auto;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--soft)}
-h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+h1{font:700 22px/1.2 Baskerville,"Libre Baskerville","Baskerville Old Face",Georgia,serif;margin:0;letter-spacing:.01em}
 .nav{margin-left:auto;display:flex;align-items:center;gap:2px}
 .nav button{background:none;border:0;width:44px;height:44px;font-size:20px;cursor:pointer}
 .nav button:disabled{opacity:.25;cursor:default}
@@ -31,7 +37,7 @@ main{max-width:1240px;margin:auto;padding:12px 16px 24px}
 .v{width:0;border-left:1.5px solid var(--line);height:12px;position:relative}
 .v.lab{height:18px}
 .v i{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
-.n{border:1.5px solid var(--bd,var(--line));background:var(--fill,var(--bg));padding:5px 10px;text-align:center;max-width:200px;font-size:14px;line-height:1.25;border-radius:10px}
+.n{border:1.5px solid var(--bd,var(--line));background:var(--fill,var(--bg));padding:5px 10px;text-align:center;max-width:200px;font-size:14px;line-height:1.25;border-radius:4px}
 .f-en{--fill:light-dark(#e8f0ff,#1f2a40);--bd:light-dark(#8fa8d6,#5470a3)}
 .f-gem{--fill:light-dark(#dff3e6,#1b3326);--bd:light-dark(#86c29c,#4f8a63)}
 .f-ita{--fill:light-dark(#ffe3df,#3d2320);--bd:light-dark(#e3a199,#a5645c)}
@@ -48,35 +54,43 @@ main{max-width:1240px;margin:auto;padding:12px 16px 24px}
 .n.h{border-style:dashed;opacity:.8}
 .n.h .w{color:var(--mute);font-weight:400}
 .n .w.cat,.n.root.h .w.cat{color:var(--ink);font-weight:500;letter-spacing:normal}
-.n.root{border-width:3px;padding:6px 14px;font-size:16px;border-radius:14px}
+.n.root{border-width:3px;padding:6px 16px;font-size:16px;border-radius:6px}
+.n.root .l{font-weight:700;color:var(--ink)}
 .n.root.h{border-style:solid;opacity:1}
-.n.root.h .w{letter-spacing:.2em;color:var(--ink)}
+.n.root.h .w{letter-spacing:.2em;color:var(--ink);font-weight:800}
+.n.root.h .w:not(.cat){display:block;font-size:30px;line-height:1.1}
 .u{color:var(--mute);font-weight:400}
 .n.nw{box-shadow:0 0 0 3px light-dark(#ffd75e,#c9a227);opacity:1;animation:glow 1.2s ease-out}
 .n .g.nw,.n .nwt{background:light-dark(#fff1a8,#5a4a12);border-radius:4px;padding:0 3px}
 .v i.nwt{background:light-dark(#fff1a8,#5a4a12);border-radius:4px;padding:0 4px;font-weight:700;color:var(--ink)}
 @keyframes glow{0%{box-shadow:0 0 0 10px light-dark(#ffd75e00,#c9a22700)}}
 form{display:flex;gap:6px;margin-top:10px}
-#guess{flex:1;height:46px;border:1.5px solid var(--ink);padding:0 12px;background:var(--bg);font-size:17px;border-radius:10px}
+#guess{flex:1;height:46px;border:1.5px solid var(--ink);padding:0 12px;background:var(--bg);font-size:17px;border-radius:3px}
 #guess:focus{outline:2px solid var(--ink);outline-offset:1px}
-.b{height:46px;padding:0 16px;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:600}
+.b{height:46px;padding:0 16px;border:1.5px solid var(--ink);border-radius:3px;background:var(--bg);cursor:pointer;font-weight:700}
 .b.k{background:var(--ink);color:var(--bg)}
 .b:focus-visible,.nav button:focus-visible,#zoom:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #tries{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--mute);font-size:14px}
 #tries s{text-decoration-thickness:1px}
 #tries .part{color:var(--ink);background:light-dark(#fff1a8,#5a4a12);border-radius:4px;padding:0 4px}
-#end{display:none;margin-top:10px;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1.5px solid var(--soft);border-radius:12px}
-#end.win{border-color:light-dark(#86c29c,#4f8a63);background:light-dark(#eef8f1,#16261c)}
-#end.ace{border-color:light-dark(#d9bf3c,#c9a227);background:light-dark(#fff8d6,#2e2710);animation:pop .5s ease-out}
-#cheer{flex-basis:100%;margin:0;font-size:15px;font-weight:700}
-#end.ace #cheer{font-size:20px}
+#end{display:none;margin-top:10px;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--soft);border-left:4px solid var(--line);border-radius:2px}
+#end.win{border-left-color:light-dark(#4f8a63,#86c29c)}
+#end.ace{border-left-color:light-dark(#b8961c,#d9bf3c);background:light-dark(#fffbea,#26210f);animation:pop .5s ease-out}
+#cheer{flex-basis:100%;margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#end.ace #cheer{font-size:15px;color:var(--ink);font-weight:700}
 @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 #more{min-width:84px}
 .confetti{position:fixed;top:-12px;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:9;animation:fall var(--t,2.4s) cubic-bezier(.3,.6,.6,1) forwards}
 @keyframes fall{to{transform:translate(var(--dx,0),105vh) rotate(var(--r,540deg));opacity:.9}}
-#endw{font-size:22px;font-weight:700}
-#ends{color:var(--mute)}
-#end a{color:var(--ink);font-size:14px}
+/* dictionary entry: headword · part of speech · definition */
+#endw{flex-basis:100%;font:19px/1.4 Baskerville,"Libre Baskerville","Baskerville Old Face",Georgia,serif}
+#endw b{font-size:25px}
+#endw i,#endw .dot{color:var(--mute)}
+#ends{font-variant-numeric:tabular-nums;font-weight:700}
+#end a{color:var(--ink)}
+#wik{font-size:13px;color:var(--mute)}
 #note{color:var(--mute);font-size:13px;flex-basis:100%;margin:0}
-.src{margin-top:28px;font-size:12px;color:var(--mute)}
+.src{margin-top:28px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.src .by{margin-left:auto;order:2}
+.src .disc{flex-basis:100%;order:3;margin:0}
 .src a{color:inherit}

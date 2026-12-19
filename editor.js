@@ -76,7 +76,7 @@
       + `<optgroup label="Not in rotation (by rating)">${D.puzzles.filter(q => !rot.has(q.answer)).sort((a, b) => (b.q || 0) - (a.q || 0)).map(q => `<option value="${esc(q.answer)}">${q.q ? '★' + q.q + ' ' : ''}${q.big ? '[big] ' : ''}${esc(q.answer)}</option>`).join('')}</optgroup>`;
     $('pick').value = cur;
     $('savedNote').textContent = dirty ? 'Draft saved in this browser — export to keep it' : 'No changes';
-    $('mAnswer').value = p.answer; $('mDef').value = p.def || ''; $('mNote').value = p.note || ''; $('mQ').value = p.q || '';
+    $('mAnswer').value = p.answer; $('mDef').value = p.def || ''; $('mPos2').value = p.pos || ''; $('mNote').value = p.note || ''; $('mQ').value = p.q || '';
     $('mBig').checked = !!p.big; $('mRot').checked = rot.has(p.answer); $('mPos').value = rot.has(p.answer) ? listOf(p).indexOf(p.answer) + 1 : ''; $('mPos').disabled = !rot.has(p.answer);
     // stage tabs
     const tabs = [...S().map((_, i) => i ? 'Clue ' + i : 'Start'), 'Reveal'];
@@ -182,6 +182,7 @@
   $('find').onchange = () => { const q = RW.norm($('find').value); if (!q) return; const m = D.puzzles.find(p => RW.norm(p.answer).includes(q)); if (m) { cur = m.answer; L = 1; sel = '0'; render(); } };
   $('mAnswer').onchange = () => { const v = $('mAnswer').value.trim(); if (!v || D.puzzles.some(q => q.answer === v)) { render(); return; } const p = P(), i = listOf(p).indexOf(p.answer); if (i >= 0) listOf(p)[i] = v; p.answer = v; p.tree.w = v; cur = v; retree(); };
   $('mDef').onchange = () => { P().def = $('mDef').value; P().tree.g = $('mDef').value; save(); };
+  $('mPos2').onchange = () => { const v = $('mPos2').value.trim(); if (v) P().pos = v; else delete P().pos; save(); };
   $('mQ').onchange = () => { const v = Math.round(+$('mQ').value); if (v >= 1 && v <= 5) P().q = v; else delete P().q; save(); };
   $('mNote').onchange = () => { const v = $('mNote').value.trim(); if (v) P().note = v; else delete P().note; save(); };
   $('mRot').onchange = () => { const a = cur, O = listOf(P()), i = O.indexOf(a); if (i >= 0) O.splice(i, 1); else O.unshift(a); save(); };

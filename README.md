@@ -57,7 +57,8 @@ window.ROOTWORD = {
   saturday: [...],               // play order for Saturdays: big puzzles (big: 1, start + 5 clues)
   oldOrder: [...],               // only used to migrate very old saved progress
   puzzles: [{
-    answer: 'dandelion', def: 'a yellow-flowered weed', note: '...', q: 4,   // q: rough quality 1–5 (editor sorts by it); big: 1 for Saturday puzzles
+    answer: 'dandelion', def: 'a yellow-flowered weed', pos: 'noun', note: '...', q: 4,   // q: rough quality 1–5 (editor sorts by it); big: 1 for Saturday puzzles
+    src: ['dandelion#English', 'dent-de-lion#Old_French'],   // Wiktionary pages (page#Language) linked after the game
     tree: { l: 'English', w: 'dandelion', g: 'a yellow-flowered weed', id: 'dandRoot', c: 'blown on to make a wish', p: [ /* parents */ ] },
     stages: [
       ['w:dent', 'w:dēns', 'w:de', 'w:leō', 'w:λέων', 't:λέων'],   // the start

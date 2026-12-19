@@ -29,6 +29,7 @@
   let day = PROTOTYPE ? Math.min(realToday, lastDay) : realToday, S, fit = true, justFree = [];
   if (!PROTOTYPE) for (const id of ['prev', 'next']) document.getElementById(id).style.display = 'none';
   const KEY = 'rootword-v3';
+  const SITE = 'https://linusluu.com/rootword/';
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   // progress used to be keyed by day number; re-key it by answer so the order can change
   for (const k of Object.keys(saved)) if (/^\d+$/.test(k)) { const a = OLD_ORDER[k % OLD_ORDER.length]; if (a && !saved[a]) saved[a] = saved[k]; delete saved[k]; }
@@ -51,14 +52,19 @@
     $('more').textContent = L >= n ? 'Reveal' : 'Clue';
     $('end').style.display = S.done ? 'flex' : 'none';
     if (S.done) {
-      $('endw').textContent = P.answer;
-      $('ends').textContent = (S.won ? Math.min(S.level, n) : 'X') + '/' + n + ' · ' + P.def;
-      $('wik').href = 'https://en.wiktionary.org/wiki/' + encodeURIComponent(P.answer);
+      // set like a dictionary entry: headword · part of speech · definition
+      const dot = ' <span class="dot">·</span> ';
+      $('endw').innerHTML = `<b>${esc(P.answer)}</b>` + (P.pos ? dot + `<i>${esc(P.pos)}</i>` : '') + (P.def ? dot + esc(P.def) : '');
+      $('ends').textContent = (S.won ? Math.min(S.level, n) : 'X') + '/' + n;
+      // sources: Wiktionary pages, "page#Language" (falls back to the English entry)
+      const wk = s => { const [page, lang] = s.split('#'), name = page.replace(/^Reconstruction:[^/]+\//, '*');
+        return `<a href="https://en.wiktionary.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}#${encodeURIComponent(lang)}">${lang && lang !== 'English' ? esc(lang.replace(/_/g, ' ')) + ' ' : ''}${esc(name)}</a>`; };
+      $('wik').innerHTML = 'Wiktionary: ' + (P.src || [P.answer + '#English']).map(wk).join(', ');
       $('note').textContent = P.note || '';
-      $('share').textContent = 'Copy';
+      $('share').textContent = 'Copy result';
       const lv = Math.min(S.level, n);
       $('cheer').textContent = !S.won ? 'Better luck next time!'
-        : lv === 1 ? 'You got the rootword in one! 🎉'
+        : lv === 1 ? 'You got the rootword in one!'
         : (['', '', 'Brilliant!', 'Nicely done!', 'Got it!'][lv] || 'Phew, got it!');
       $('end').className = S.won ? (lv === 1 ? 'win ace' : 'win') : '';
     }
@@ -111,8 +117,17 @@
   $('zoom').addEventListener('click', () => { fit = !fit; size(); });
   $('share').addEventListener('click', async () => {
     const n = N(pz()), sq = S.log.map(e => ({ x: '⬜', c: '⬜', p: '🟨', y: '🟩' })[e]).join('');
-    const txt = `Rootword ${dateOf(day)} ${S.won ? Math.min(S.level, n) : 'X'}/${n}\n${sq}`;
-    try { await navigator.clipboard.writeText(txt); $('share').textContent = 'Copied'; } catch (err) { $('share').textContent = txt; }
+    const txt = `Rootword ${dateOf(day)} ${S.won ? Math.min(S.level, n) : 'X'}/${n}\n${sq}\n${SITE}`;
+    // The Clipboard API needs a secure page (https or localhost) and may be blocked in embedded views,
+    // so fall back to the older copy command, then to showing the text to copy by hand.
+    let ok = false;
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (err) {
+      const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', '');
+      t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select();
+      try { ok = document.execCommand('copy'); } catch (e) {} t.remove();
+    }
+    if (ok) { $('share').textContent = 'Copied!'; setTimeout(() => { $('share').textContent = 'Copy result'; }, 2000); }
+    else prompt('Copy your result:', txt);
   });
   new ResizeObserver(size).observe($('wrap'));
   load(); render();
