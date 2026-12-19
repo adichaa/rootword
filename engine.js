@@ -82,7 +82,7 @@
       }
       const trNew = fresh && v.tr && !pv.tr;
       const tr = v.tr ? ` <span class="t${trNew ? ' nwt' : ''}">${esc(x.t)}</span>` : '';
-      return `<div class="${cls}${trNew && !nW && !nG ? ' nw' : ''}"${attr}>${lang}<span class="w${nW ? ' nwt' : ''}">${esc(x.w)}</span>${tr}${x.u ? '<span class="u"> ?</span>' : ''}${g}</div>`;
+      return `<div class="${cls}${trNew && !nW && !nG ? ' nw' : ''}"${attr}>${lang}<span class="w${nW ? ' nwt' : ''}">${esc(x.w)}</span>${tr}${g}</div>`;
     };
     const branch = (x, path) => {
       let h = '';
