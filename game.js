@@ -49,6 +49,31 @@
 
   // Replay: once a puzzle is done, step back through the stages. R is the stage being looked at (1 = the
   // start); 0 = the finished tree.
+  // dev only: the user's own 1–5 rating, kept in this browser until the level editor saves it to the file.
+  const MYKEY = 'rootword-ratings';
+  let mine = {}; if (PROTOTYPE) try { mine = JSON.parse(localStorage.getItem(MYKEY)) || {}; } catch (e) {}
+  const myRating = a => a in mine ? mine[a] : (D.ratings || {})[a] || 0;
+  // ...and free-text feedback on the puzzle, kept the same way. Read afresh each time, as the editor can change it too.
+  const FBKEY = 'rootword-feedback';
+  const feedback = () => { try { return JSON.parse(localStorage.getItem(FBKEY)) || {}; } catch (e) { return {}; } };
+  function renderMine() {
+    const a = pz().answer, f = feedback(), text = a in f ? f[a] : (D.feedback || {})[a] || '';
+    $('myfeed').style.display = 'block';
+    if ($('myfeed').value !== text) $('myfeed').value = text;
+    const r = myRating(pz().answer);
+    $('myrate').style.display = 'flex';
+    $('myrate').innerHTML = 'your rating ' + [1, 2, 3, 4, 5].map(i => `<button type="button" data-n="${i}" aria-pressed="${i === r}">${i}</button>`).join('');
+  }
+  if (PROTOTYPE) $('myfeed').addEventListener('input', () => {
+    const f = feedback(); f[pz().answer] = $('myfeed').value;
+    try { localStorage.setItem(FBKEY, JSON.stringify(f)); } catch (err) {}
+  });
+  if (PROTOTYPE) $('myrate').addEventListener('click', e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    const a = pz().answer; mine[a] = myRating(a) === +b.dataset.n ? 0 : +b.dataset.n;   // the same number again clears it
+    try { localStorage.setItem(MYKEY, JSON.stringify(mine)); } catch (err) {} renderMine();
+  });
+
   let R = 0, timer = 0;
   function stopReplay() { clearInterval(timer); timer = 0; }
   // What happened at each stage, from the log (x wrong guess, c clue, p found a part, y solved):
@@ -81,7 +106,7 @@
     if ($('wrap').getBoundingClientRect().bottom > innerHeight) $('replay').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   addEventListener('keydown', e => {
-    if (!S.done || $('howto').open || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    if (!S.done || $('howto').open || e.target.id === 'myfeed' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault(); stopReplay(); goTo((R || N(pz()) + 1) + (e.key === 'ArrowRight' ? 1 : -1));
   });
 
@@ -93,6 +118,7 @@
     $('wrap').style.minHeight = R ? ($('wrap').style.minHeight || $('wrap').offsetHeight + 'px') : '';
     $('tree').innerHTML = R ? treeHTML(P, R, { free: at.slice(0, R + 1).flatMap(h => h.free), justFree: at[R].free }) : treeHTML(P, L, { done: S.done, free: S.free, justFree });
     renderReplay(n, at);
+    if (PROTOTYPE) renderMine();
     $('pno').textContent = title();
     $('prev').disabled = qi >= 0 ? !qi : day <= 0; $('next').disabled = qi >= 0 ? qi >= QUEUE.length - 1 : day >= today;
     if (QUEUE.length) { $('newq').style.display = ''; $('newq').textContent = qi >= 0 ? 'back to daily puzzles' : `new puzzles (${unplayed().length} to play)`; }

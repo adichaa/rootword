@@ -86,6 +86,10 @@ form{display:flex;gap:6px;margin-top:8px}
 @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 #more{min-width:84px}
 /* replay, once a puzzle is done */
+#myrate{align-items:center;gap:4px;margin:6px 0;font-size:13px;color:var(--mute)}
+#myrate button{font:inherit;min-width:28px;padding:3px 0;border:1px solid var(--soft);border-radius:4px;background:none;color:inherit;cursor:pointer}
+#myrate button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#myfeed{box-sizing:border-box;width:100%;max-width:420px;margin:0 0 8px;padding:6px 8px;font:inherit;font-size:16px;border:1px solid var(--soft);border-radius:4px;background:none;color:inherit;resize:vertical}
 #replay{display:none;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;scroll-margin-top:8px;font-size:13px}
 #replay button{font-size:13px;height:32px;padding:0 10px;border:1px solid var(--soft);background:var(--bg);cursor:pointer}
 #play{border-radius:3px;font-weight:700;border-color:var(--ink)!important;min-width:68px}
