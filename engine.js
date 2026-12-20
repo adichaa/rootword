@@ -94,7 +94,7 @@
         } else h += '<div class="v"></div>';
       }
       h += box(x, path);
-      if (x.r && x !== rootNode) h += `<div class="v lab"><i>${esc(x.r)}</i></div>`;
+      if ((x.r || x.u) && x !== rootNode) h += `<div class="v lab"><i>${esc(x.r || '')}${x.u ? `<small>${x.r ? ' ' : ''}(uncertain)</small>` : ''}</i></div>`;
       return `<div class="br">${h}</div>`;
     };
     return branch(P.tree, '0');
