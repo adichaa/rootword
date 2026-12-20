@@ -2,7 +2,7 @@
 // and the command-line checker (tools/check.js). No DOM access at load time.
 //
 // A puzzle is { answer, def, note?, tree, stages }.
-// A tree node is { l: language, w: word, g: meaning, p: [parents], t?, id?, r?, j?, c?, u? }.
+// A tree node is { l: language, w: word, g: meaning, p: [parents], t?, id?, r?, j?, c?, u?, h?, alt? }.
 // stages[0] is what shows at the start, stages[1] what clue 1 adds, and so on. Each item is
 // "type:key" — w word, g meaning, t transliteration, c description, j join label — and the key
 // names one box by its id, transliteration or word. Nothing is hidden or revealed implicitly:
@@ -19,6 +19,19 @@
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
     return d[a.length][b.length];
   };
+  // Regular English endings of a word: plural, -ed, -ing (letters only, from norm).
+  function forms(w) {
+    const out = [w + 's'], e = w.endsWith('e'), cy = /[^aeiou]y$/.test(w), stem = e ? w.slice(0, -1) : cy ? w.slice(0, -1) + 'i' : w;
+    if (/(s|x|z|ch|sh|o)$/.test(w)) out.push(w + 'es');
+    if (cy) out.push(stem + 'es');
+    out.push(stem + 'ed', (e ? stem : w) + 'ing');
+    if (/[^aeiou][aeiou][bdgklmnprt]$/.test(w)) for (const end of ['ed', 'ing']) out.push(w + w.slice(-1) + end);
+    if (w.endsWith('man')) out.push(w.slice(0, -3) + 'men');
+    if (/.{4}us$/.test(w)) out.push(w.slice(0, -2) + 'i');
+    return out;
+  }
+  // The same word apart from a regular ending, either way round (slogans ~ slogan, pant ~ pants).
+  const sameWord = (a, b) => a === b || (Math.min(a.length, b.length) >= 3 && (forms(a).includes(b) || forms(b).includes(a)));
   function walk(t, f, parent = null) { f(t, parent); (t.p || []).forEach(c => walk(c, f, t)); }
   const nodes = P => { const a = []; walk(P.tree, x => a.push(x)); return a; };
   const has = (k, x) => k === x.w || k === x.t || k === x.id;
@@ -31,6 +44,28 @@
     P.stages = P.stages && P.stages.length ? P.stages : [[]];
     P._memo = new Map();
     return P;
+  }
+  // Boxes marked h are left out of the game's tree: the older box above joins straight on to the one
+  // below, keeping both line labels. A box where branches meet can't be left out (they would have
+  // nowhere to join), so h does nothing there. Returns P itself when nothing is hidden.
+  function visible(P) {
+    if (!nodes(P).some(x => x.h && x !== P.tree)) return P;
+    const kept = new Set();
+    const copy = (x, at) => {
+      const p = x.p.map((c, i) => copy(c, at + '.' + i)).filter(Boolean);
+      if (x.h && x !== P.tree && p.length < 2) {
+        if (!p.length) return null;
+        const r = [...new Set([p[0].r, x.r].filter(Boolean))].join(', ');
+        if (r) p[0].r = r;
+        if (x.u) p[0].u = 1;
+        return p[0];
+      }
+      kept.add(x);
+      return { ...x, p, at };                             // at: its path in the full tree, for the editor
+    };
+    const tree = copy(P.tree, '0');
+    const stages = P.stages.map(s => s.filter(z => { const m = find(P, split(z)[1]); return !m.length || m.some(x => kept.has(x)); }));
+    return prep({ ...P, tree, stages });
   }
   const N = P => P.stages.length;                     // stages before the reveal; stage 1 is the start
 
@@ -70,6 +105,7 @@
     const n = N(P), done = !!o.done || L > n, fresh = !done && L > 1, free = o.free || [];
     let rootNode = P.tree;
     const box = (x, path) => {
+      path = x.at || path;
       const v = done ? view(x, n + 1, P) : view(x, L, P, free), pv = fresh ? view(x, L - 1, P, free) : {};
       const nW = (fresh && v.word && !pv.word) || (!done && (o.justFree || []).some(f => has(f, x))), nG = fresh && v.gloss && !pv.gloss;
       const lang = `<span class="l">${esc(narrow() ? (ABBR[x.l] || x.l) : x.l)}</span>`;
@@ -102,6 +138,13 @@
 
   // Problems with a puzzle, as human-readable strings.
   function lint(P) {
+    const V = visible(P);
+    if (V !== P) {
+      const seen = new Set(nodes(V).map(x => x.at)), out = [];
+      const go = (x, at) => { if (x.h && seen.has(at)) out.push(`“${x.w}” can’t be hidden while two or more branches meet at it`); x.p.forEach((c, i) => go(c, at + '.' + i)); };
+      go(P.tree, '0');
+      return [...out, ...lint({ ...V, tree: JSON.parse(JSON.stringify(V.tree, (k, v) => k === 'h' || k === 'at' ? undefined : v)) })];
+    }
     const out = [], all = nodes(P), A = norm(P.answer);
     P.stages.forEach((s, i) => {
       const where = i ? `Clue ${i}` : 'Start';
@@ -131,6 +174,6 @@
     return out;
   }
 
-  const RW = { E, TYPES, norm, lev, walk, nodes, has, find, split, prep, N, shown, view, lint, fam, esc, narrow, ABBR, treeHTML };
+  const RW = { E, TYPES, norm, lev, forms, sameWord, walk, nodes, has, find, split, prep, visible, N, shown, view, lint, fam, esc, narrow, ABBR, treeHTML };
   if (typeof module !== 'undefined') module.exports = RW; else root.RW = RW;
 })(typeof window !== 'undefined' ? window : globalThis);

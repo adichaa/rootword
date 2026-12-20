@@ -1,6 +1,6 @@
 // Rootword game. Data comes from data/puzzles.js (window.ROOTWORD); the engine from engine.js (window.RW).
 (function () {
-  const { walk, prep, N, view, treeHTML, narrow, esc } = RW;
+  const { walk, prep, visible, N, view, treeHTML, narrow, esc } = RW;
   let D = window.ROOTWORD;
   // Dev mode runs locally (localhost, 127.0.0.1, or a file opened from disk): browse every puzzle with
   // the arrows, jump to any clue, reset, the editor link, and the editor's draft. Anywhere else (the
@@ -10,7 +10,7 @@
   const DRAFT = 'rootword-editor-draft';
   let usingDraft = false;
   if (PROTOTYPE) try { const d = JSON.parse(localStorage.getItem(DRAFT)); if (d && d.puzzles) { D = d; usingDraft = true; } } catch (e) {}
-  const PUZZLES = D.puzzles.map(prep), ORDER = D.order, SAT = D.saturday || [], OLD_ORDER = D.oldOrder || [];
+  const PUZZLES = D.puzzles.map(P => visible(prep(P))), ORDER = D.order, SAT = D.saturday || [], OLD_ORDER = D.oldOrder || [];
   const BY = Object.fromEntries(PUZZLES.map(P => [P.answer, P]));
 
   const START = new Date(2026, 11, 19);
@@ -22,6 +22,12 @@
   // Saturdays play the big puzzles (D.saturday); other days play D.order. Each list loops on its own.
   // Until the Saturday list has puzzles, Saturdays play from D.order too.
   const isSat = n => SAT.length && new Date(START.getFullYear(), START.getMonth(), START.getDate() + n).getDay() === 6;
+  // dev only: new puzzles waiting to be played (D.queue), away from the dates so nothing shows their names.
+  // qi = place in the queue, or -1 for the dated puzzles; #new in the address opens it.
+  const QUEUE = PROTOTYPE ? (D.queue || []).filter(a => BY[a] && !ORDER.includes(a) && !SAT.includes(a)) : [];
+  const unplayed = () => QUEUE.filter(a => !(saved[a] && saved[a].done));
+  const openQueue = () => Math.max(0, QUEUE.findIndex(a => !(saved[a] && saved[a].done)));
+  let qi = -1;
   const answerFor = n => { let k = 0; for (let i = 0; i < n; i++) if (isSat(i) === isSat(n)) k++; return isSat(n) ? SAT[k % SAT.length] : ORDER[k % ORDER.length]; };
   // dev: browse far enough to see every puzzle in both lists
   let lastDay = 0; if (PROTOTYPE) { const seen = new Set(); while (seen.size < ORDER.length + SAT.length && lastDay < 5000) seen.add(answerFor(lastDay++)); lastDay--; }
@@ -35,7 +41,9 @@
   for (const k of Object.keys(saved)) if (/^\d+$/.test(k)) { const a = OLD_ORDER[k % OLD_ORDER.length]; if (a && !saved[a]) saved[a] = saved[k]; delete saved[k]; }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
   store();
-  const pz = () => BY[answerFor(day)];
+  if (QUEUE.length && location.hash === '#new') qi = openQueue();
+  const pz = () => BY[qi >= 0 ? QUEUE[qi] : answerFor(day)];
+  const title = () => qi >= 0 ? `new ${qi + 1} of ${QUEUE.length}` : dateOf(day);
   const $ = id => document.getElementById(id);
   const load = () => { stopReplay(); R = 0; const a = pz().answer; S = saved[a] || { level: 1, tries: [], done: 0, won: 0, log: [] }; S.log = S.log || []; saved[a] = S; };
 
@@ -85,8 +93,9 @@
     $('wrap').style.minHeight = R ? ($('wrap').style.minHeight || $('wrap').offsetHeight + 'px') : '';
     $('tree').innerHTML = R ? treeHTML(P, R, { free: at.slice(0, R + 1).flatMap(h => h.free), justFree: at[R].free }) : treeHTML(P, L, { done: S.done, free: S.free, justFree });
     renderReplay(n, at);
-    $('pno').textContent = dateOf(day);
-    $('prev').disabled = day <= 0; $('next').disabled = day >= today;
+    $('pno').textContent = title();
+    $('prev').disabled = qi >= 0 ? !qi : day <= 0; $('next').disabled = qi >= 0 ? qi >= QUEUE.length - 1 : day >= today;
+    if (QUEUE.length) { $('newq').style.display = ''; $('newq').textContent = qi >= 0 ? 'back to daily puzzles' : `new puzzles (${unplayed().length} to play)`; }
     $('pips').innerHTML = Array.from({ length: n }, (_, i) => `<span class="pip${i < L ? ' on' : ''}" data-i="${i + 1}"></span>`).join('');
     if (PROTOTYPE) $('pips').querySelectorAll('.pip').forEach(p => { p.style.cursor = 'pointer'; p.title = 'Go to clue ' + p.dataset.i; p.onclick = () => { S.level = +p.dataset.i; S.done = 0; S.won = 0; store(); render(); }; });
     $('stage').textContent = S.done ? '' : L + '/' + n;
@@ -135,14 +144,21 @@
       document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
     }
   }
-  const clean = s => s.toLowerCase().replace(/[^a-z]/g, '');
+  const clean = RW.norm;   // guesses ignore case, accents, spaces and punctuation
+  // the guess c names box x: its word, or another spelling listed in x.alt ("pajamas, pjs")
+  // or, if `loose`, one of those with a regular ending added or dropped (plural, -ed, -ing…)
+  const names = (c, x, loose) => !!c && [x.w, ...(x.alt || '').split(',')].some(w => loose ? !/^\s*-|-\s*$/.test(w) && RW.sameWord(clean(w), c) : clean(w) === c);
   function advance() { justFree = []; if (S.level >= N(pz())) { S.done = 1; S.won = 0; } else S.level++; store(); render(); if (S.done) scrollTo({ top: 0, behavior: 'smooth' }); }
   $('form').addEventListener('submit', e => {
     e.preventDefault(); const g = $('guess').value.trim(); if (!g || S.done) return;
     const P = pz(), c = clean(g); $('guess').value = '';
-    if (c === clean(P.answer)) { S.log.push('y'); S.done = 1; S.won = 1; justFree = []; store(); render(); if (S.level === 1) confetti(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    // exact matches first, so “flicks” opens the box flicks rather than flick
+    const english = []; walk(P.tree, x => { if (x !== P.tree && x.l === RW.E) english.push(x); });
+    let parts = english.filter(x => names(c, x));
+    const won = c === clean(P.answer) || names(c, P.tree) || (!parts.length && names(c, P.tree, true));
+    if (!parts.length) parts = english.filter(x => names(c, x, true));
+    if (won) { S.log.push('y'); S.done = 1; S.won = 1; justFree = []; store(); render(); if (S.level === 1) confetti(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     // a guess that names one of the English parts opens it for free
-    const parts = []; walk(P.tree, x => { if (x !== P.tree && x.l === RW.E && clean(x.w) === c) parts.push(x); });
     if (parts.length) {
       const L = S.level; if (parts.every(x => view(x, L, P, S.free || []).word)) { justFree = []; render(); return; }
       S.log.push('p'); S.free = [...(S.free || []), parts[0].w]; S.tries.push('+' + g); justFree = [parts[0].w]; store(); render(); return;
@@ -153,16 +169,17 @@
   if (PROTOTYPE) {
     $('reset').style.display = ''; $('reset').addEventListener('click', () => { saved = {}; justFree = []; store(); load(); render(); });
     $('editlink').style.display = '';
+    $('newq').addEventListener('click', () => { justFree = []; qi = qi >= 0 ? -1 : openQueue(); window.history.replaceState(null, '', qi >= 0 ? '#new' : location.pathname); load(); render(); scrollTo(0, 0); });
   }
   if (usingDraft) { $('draft').style.display = ''; $('dropdraft').onclick = () => { localStorage.removeItem(DRAFT); location.reload(); }; }
   $('help').addEventListener('click', () => $('howto').showModal());
   $('howto').addEventListener('click', e => { if (e.target === $('howto')) $('howto').close(); });
-  $('prev').addEventListener('click', () => { justFree = []; if (day > 0) { day--; load(); render(); } });
-  $('next').addEventListener('click', () => { justFree = []; if (day < today) { day++; load(); render(); } });
+  $('prev').addEventListener('click', () => { justFree = []; if (qi > 0) { qi--; load(); render(); } else if (qi < 0 && day > 0) { day--; load(); render(); } });
+  $('next').addEventListener('click', () => { justFree = []; if (qi >= 0) { if (qi < QUEUE.length - 1) { qi++; load(); render(); } } else if (day < today) { day++; load(); render(); } });
   $('zoom').addEventListener('click', () => { fit = !fit; size(); });
   $('share').addEventListener('click', async () => {
     const n = N(pz()), sq = S.log.map(e => ({ x: '⬛', c: '⬛', y: '🟩' })[e] || '').join('');   // one black per clue used, green for solved; finding a part costs nothing, so no square
-    const txt = ['Rootword', dateOf(day), (S.won ? Math.min(S.level, n) : 'X') + '/' + n, sq, SITE].join('\n');
+    const txt = ['Rootword', title(), (S.won ? Math.min(S.level, n) : 'X') + '/' + n, sq, SITE].join('\n');
     // The Clipboard API needs a secure page (https or localhost) and may be blocked in embedded views,
     // so fall back to the older copy command, then to showing the text to copy by hand.
     let ok = false;
