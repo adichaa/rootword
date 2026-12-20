@@ -37,11 +37,54 @@
   store();
   const pz = () => BY[answerFor(day)];
   const $ = id => document.getElementById(id);
-  const load = () => { const a = pz().answer; S = saved[a] || { level: 1, tries: [], done: 0, won: 0, log: [] }; S.log = S.log || []; saved[a] = S; };
+  const load = () => { stopReplay(); R = 0; const a = pz().answer; S = saved[a] || { level: 1, tries: [], done: 0, won: 0, log: [] }; S.log = S.log || []; saved[a] = S; };
+
+  // Replay: once a puzzle is done, step back through the stages. R is the stage being looked at (1 = the
+  // start); 0 = the finished tree.
+  let R = 0, timer = 0;
+  function stopReplay() { clearInterval(timer); timer = 0; }
+  // What happened at each stage, from the log (x wrong guess, c clue, p found a part, y solved):
+  // { said: [...], free: parts opened there }
+  function history(n) {
+    const at = Array.from({ length: n + 2 }, () => ({ said: [], free: [] })); let k = 1, t = 0, f = 0;
+    for (const e of S.log) {
+      const h = at[Math.min(k, n)];
+      if (e === 'x') { h.said.push('you guessed “' + (S.tries[t++] || '?') + '”'); k++; }
+      else if (e === 'p') { h.said.push('you found “' + (S.tries[t++] || '+?').slice(1) + '”'); h.free.push((S.free || [])[f++]); }
+      else if (e === 'c') { h.said.push(k >= n ? 'you asked for the answer' : 'you took a clue'); k++; }
+      else if (e === 'y') h.said.push('you got it!');
+    }
+    return at;
+  }
+  function renderReplay(n, at) {
+    $('replay').style.display = S.done ? 'flex' : 'none'; if (!S.done) return;
+    const cur = R || n + 1;
+    $('steps').innerHTML = Array.from({ length: n + 1 }, (_, i) => `<button type="button" data-r="${i + 1}"${cur === i + 1 ? ' aria-current="step"' : ''}>${i === n ? 'Answer' : i ? 'Clue ' + i : 'Start'}</button>`).join('');
+    $('play').textContent = timer ? 'Stop' : 'Replay';
+    const last = at.reduce((m, h, i) => h.said.length ? i : m, 0);
+    $('said').textContent = cur > n ? '' : at[cur].said.join(', then ') || (last && cur > last ? 'you didn’t need this one' : '');
+  }
+  function goTo(r) { const n = N(pz()); if (r < 1 || r > n + 1) return; R = r > n ? 0 : r; render(); }
+  $('steps').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { stopReplay(); goTo(+b.dataset.r); $('steps').querySelector('[aria-current]').focus({ preventScroll: true }); } });
+  $('play').addEventListener('click', () => {
+    if (timer) { stopReplay(); render(); return; }
+    timer = setInterval(() => { if (R === N(pz())) stopReplay(); goTo(R + 1); }, 2000);
+    goTo(1);
+    if ($('wrap').getBoundingClientRect().bottom > innerHeight) $('replay').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  addEventListener('keydown', e => {
+    if (!S.done || $('howto').open || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); stopReplay(); goTo((R || N(pz()) + 1) + (e.key === 'ArrowRight' ? 1 : -1));
+  });
 
   function render() {
-    const P = pz(), n = N(P), L = S.done ? n + 1 : Math.min(S.level, n);
-    $('tree').innerHTML = treeHTML(P, L, { done: S.done, free: S.free, justFree });
+    const P = pz(), n = N(P);
+    if (!S.done) { stopReplay(); R = 0; }
+    const L = R || (S.done ? n + 1 : Math.min(S.level, n)), at = history(n);
+    // keep the finished tree's height while replaying, so the page doesn't jump
+    $('wrap').style.minHeight = R ? ($('wrap').style.minHeight || $('wrap').offsetHeight + 'px') : '';
+    $('tree').innerHTML = R ? treeHTML(P, R, { free: at.slice(0, R + 1).flatMap(h => h.free), justFree: at[R].free }) : treeHTML(P, L, { done: S.done, free: S.free, justFree });
+    renderReplay(n, at);
     $('pno').textContent = dateOf(day);
     $('prev').disabled = day <= 0; $('next').disabled = day >= today;
     $('pips').innerHTML = Array.from({ length: n }, (_, i) => `<span class="pip${i < L ? ' on' : ''}" data-i="${i + 1}"></span>`).join('');

@@ -85,6 +85,17 @@ form{display:flex;gap:6px;margin-top:8px}
 #end.ace #cheer{font-size:15px;color:var(--ink);font-weight:700}
 @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 #more{min-width:84px}
+/* replay, once a puzzle is done */
+#replay{display:none;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;scroll-margin-top:8px;font-size:13px}
+#replay button{font-size:13px;height:32px;padding:0 10px;border:1px solid var(--soft);background:var(--bg);cursor:pointer}
+#play{border-radius:3px;font-weight:700;border-color:var(--ink)!important;min-width:68px}
+#steps{display:flex}
+#steps button{margin-left:-1px;padding:0 9px;white-space:nowrap}
+#steps button:first-child{border-radius:3px 0 0 3px}#steps button:last-child{border-radius:0 3px 3px 0}
+#steps [aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#replay button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;z-index:1}
+#said{color:var(--mute)}
+@media (max-width:599px){#replay button{padding:0 7px;font-size:12px}#steps{order:3;flex-basis:100%}#steps button{flex:1;padding:0 2px}}
 .confetti{position:fixed;top:-12px;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:9;animation:fall var(--t,2.4s) cubic-bezier(.3,.6,.6,1) forwards}
 @keyframes fall{to{transform:translate(var(--dx,0),105vh) rotate(var(--r,540deg));opacity:.9}}
 /* dictionary entry: headword · part of speech · definition */
