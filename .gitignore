@@ -12,4 +12,6 @@
 !/fonts/
 !/data/
 /data/*
-!/data/puzzles.js
+# data/puzzles.js (every puzzle, the editor's file) stays local; node build-public.js makes the public copy.
+!/data/public.js
+!/build-public.js
